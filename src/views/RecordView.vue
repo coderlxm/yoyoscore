@@ -1,7 +1,5 @@
 <script setup>
 import { useRouter } from "vue-router";
-// the following description is a big mistake
-// import { recordStore, scoreStore, settingStore, resultStore } from "@/stores";
 import { useRecordStore } from "@/stores/record";
 import { useScoreStore } from "@/stores/score";
 import { useResultStore } from "@/stores/result";
@@ -14,26 +12,11 @@ const scoreStore = useScoreStore()
 const settingStore = useSettingStore()
 const resultStore = useResultStore()
 const { pointadd, pointmin, computedScore } = storeToRefs(scoreStore)
-// const activeNames = ref(['1', '2', '3']);
 const save = () => {
-  const contsObj = { pointadd: pointadd.value, pointmin: pointmin.value, sumScore: computedScore.value, name: recordStore.name.trim(), game: recordStore.game.trim(), tips: recordStore.tips.trim() }
-  let isAllNull = Object.values(contsObj).every(item => item == 0 || item == '')
-  if (!isAllNull) {
-    recordStore.recordedGames.push(contsObj)
-    if (resultStore.activeNames.length === 0) {
-      resultStore.activeNames.push(contsObj.game)
-    } else {
-      resultStore.activeNames = [contsObj.game]
-    }
-  }
+  const record = recordStore.saveScore(scoreStore)
+  if (record) resultStore.activeNames = [record.game]
   scoreStore.pressToZero()
-  recordStore.game = ''
-  recordStore.name = ''
-  recordStore.tips = ''
   router.push({ name: 'home' })
-}
-const chooseThisTag = (item) => {
-  recordStore.game = item
 }
 // always keeping remark item collapsed
 if (recordStore.activeNames.includes('remark')) recordStore.activeNames = recordStore.activeNames.filter((item) => item != 'remark')
@@ -42,7 +25,7 @@ if (recordStore.activeNames.includes('remark')) recordStore.activeNames = record
   <div class="mt-10">
     <van-collapse v-model="recordStore.activeNames">
       <van-collapse-item title="选手分数" name="score">
-        <van-form ref="formRef" colon label-width="33vw">
+        <van-form colon label-width="33vw">
           <van-field label="正分">
             <template #input>
               <span class="color-green font-700 font-size-5">{{ pointadd }}</span>
@@ -70,8 +53,8 @@ if (recordStore.activeNames.includes('remark')) recordStore.activeNames = record
         <van-cell-group inset>
           <van-field v-model="recordStore.game" label="请输入或选择" placeholder="比赛名称" />
           <div class="mt-3 grid gap-2 w-full grid-cols-2" v-if="recordStore.recordedGames.length">
-            <van-tag :color="settingStore.primaryColor" @click="chooseThisTag(item)"
-              v-for="(item, index) in recordStore.gamesList" :key="index" type="primary" size="large">{{ item
+            <van-tag :color="settingStore.primaryColor" @click="recordStore.game = item"
+              v-for="item in recordStore.gamesList" :key="item" type="primary" size="large">{{ item
               }}</van-tag>
           </div>
         </van-cell-group>
