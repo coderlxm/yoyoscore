@@ -1,22 +1,20 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { PRIMARY_COLOR } from './src/theme.js'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
-import AutoImport from 'unplugin-auto-import/vite';
+import presetWind3 from 'unocss/preset-wind3'
 import Components from 'unplugin-vue-components/vite';
-import { VantResolver, VantImports } from '@vant/auto-import-resolver';
+import { VantResolver } from '@vant/auto-import-resolver';
 import { VitePWA } from 'vite-plugin-pwa';
+import { architecture } from './scripts/architecture.js'
+import { PRIMARY_COLOR } from './src/theme.js'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
-    UnoCSS(),
-    AutoImport({
-      imports: [VantImports()],
-      resolvers: [VantResolver()],
-    }),
+    UnoCSS({ presets: [presetWind3()] }),
+    architecture(),
     Components({
       resolvers: [VantResolver()],
     }),

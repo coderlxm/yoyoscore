@@ -10,7 +10,11 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['tests/**/*.js'],
+      files: ['src/domain/**/*.js', 'src/stores/**/*.js'],
+      env: { browser: false, es2021: true }
+    },
+    {
+      files: ['scripts/**/*.js', 'tests/**/*.js'],
       env: { node: true, es2021: true }
     }
   ]
