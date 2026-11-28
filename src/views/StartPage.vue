@@ -1,27 +1,24 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useSettingStore } from '@/stores/setting';
 import { Icon } from '@iconify/vue';
-import { storeToRefs } from "pinia";
+import { useBrowserSession } from '@/platform/browserSession.js'
+import { markSessionStarted } from '@/router/session.js'
+import InstallButton from '@/components/InstallButton.vue'
 import QRCode from 'qrcode';
-import { showSuccessToast } from 'vant';
+import { showFailToast, showSuccessToast } from 'vant';
 const router = useRouter()
 const store = useSettingStore()
+const browser = useBrowserSession()
 const startUse = () => {
-  sessionStorage.setItem('isRegUser', true)
+  markSessionStarted()
   router.push({ name: 'home' })
 }
-const { deferredPrompt } = storeToRefs(store)
-
-const handleBeforeInstallPrompt = (e) => {
-  e.preventDefault();
-  deferredPrompt.value = e;
-};
-let qrCodeUrl = ref('');
-let showShare = ref(false)
-let showQRCode = ref(false)
-let options = [
+const qrCodeUrl = ref('');
+const showShare = ref(false)
+const showQRCode = ref(false)
+const options = [
   { name: '复制链接', icon: 'link' },
   { name: '二维码', icon: 'qrcode' }
 ];
@@ -36,30 +33,30 @@ const generateQRCode = async () => {
       margin: 2 // 设置边距（可选）
     });
     showQRCode.value = true;
-  } catch (error) {
-    console.error('Failed to generate QR code', error);
+  } catch {
+    showFailToast('二维码生成失败');
   }
 };
 const onSelect = async (option) => {
-  // showToast(option.name);
   switch (option.name) {
     case '二维码':
       await generateQRCode();
       break;
     case '复制链接':
-      copyLink();
+      await copyLink();
       break;
   }
   showShare.value = false;
 };
 
-const copyLink = () => {
-  navigator.clipboard.writeText(window.location.href);
-  showSuccessToast({
-    message: '链接已复制',
-    overlay: true
-  });
-};
+const copyLink = async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    showSuccessToast({ message: '链接已复制', overlay: true })
+  } catch {
+    showFailToast('链接复制失败')
+  }
+}
 const saveToAlbum = () => {
   const aTag = document.createElement('a')
   aTag.href = qrCodeUrl.value
@@ -68,13 +65,6 @@ const saveToAlbum = () => {
   aTag.click()
   document.body.removeChild(aTag)
 }
-onMounted(() => {
-  window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-});
 </script>
 <template>
   <Transition appear name="bounce">
@@ -82,18 +72,11 @@ onBeforeUnmount(() => {
       <div :style="{ 'color': store.primaryColor }" class="flex-1 gap-1 flex flex-col items-center justify-center">
         <Icon class="font-size-30" icon="noto:yo-yo" />
         <h1>YoYoScore</h1>
-        <h5 v-if="!store.isChrome" :style="{ 'color': store.primaryColor }">为获得最佳体验，请使用Chrome浏览器</h5>
-        <!-- <div class="flex flex-col">
-        <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I don't want to win by making compromises to myself, I've
-          always wanted to win on my
-          own terms</h4>
-        <h4 class="self-end">---Kerian Cooper</h4>
-      </div> -->
-        <van-button style="margin-bottom: 1rem;" :plain="store.systemOSType !== 'ios'" :color="store.primaryColor"
+        <h5 v-if="!browser.isChrome" :style="{ 'color': store.primaryColor }">为获得最佳体验，请使用Chrome浏览器</h5>
+        <van-button style="margin-bottom: 1rem;" :plain="!browser.isIOS" :color="store.primaryColor"
           size="large" @click="startUse">开始使用</van-button>
-        <van-button style="margin-bottom: 1rem;"
-          v-if="store.deviceType === 'mobile' && store.systemOSType !== 'ios' && deferredPrompt"
-          :color="store.primaryColor" size="large" @click="store.promptInstall()">安装YoYoScore</van-button>
+        <InstallButton v-if="browser.isMobile && !browser.isIOS" style="margin-bottom: 1rem;"
+          :color="store.primaryColor" size="large">安装YoYoScore</InstallButton>
         <van-button :color="store.primaryColor" size="large" @click="share">分享YoYoScore</van-button>
       </div>
     </div>

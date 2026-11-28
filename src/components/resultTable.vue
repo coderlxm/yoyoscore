@@ -1,24 +1,14 @@
 <script setup>
-import { useResultStore } from "@/stores/result";
-import { useSettingStore } from "@/stores/setting";
-import { toRefs } from "vue";
-const props = defineProps(['results', 'isEditMode', 'scoreMode'])
-const { results, isEditMode } = toRefs(props)
-const emit = defineEmits(['del', 'toast', 'viewTips'])
-const settingStore = useSettingStore()
-const store = useResultStore()
-const delRecord = (item) => {
-  emit('del', item)
-}
-const repeatName = (item) => {
-  return results.value.filter(result => result.name && (result.name.trim() === item.name.trim())).length > 1
-}
-const viewTips = (item) => {
-  emit('viewTips', item)
-}
+defineProps({
+  rows: { type: Array, required: true },
+  scoreMode: { type: String, required: true },
+  isEditMode: Boolean,
+  primaryColor: { type: String, required: true },
+})
+const emit = defineEmits(['del', 'viewTips'])
 </script>
 <template>
-  <table :class="['w-full']" :style="{ color: settingStore.primaryColor }">
+  <table class="w-full" :style="{ color: primaryColor }">
     <thead>
       <tr class="w-full flex justify-between">
         <th class="w-24vw">选手姓名</th>
@@ -29,27 +19,24 @@ const viewTips = (item) => {
       </tr>
     </thead>
     <tbody>
-      <tr v-for="(item, index) in results" :key="item.game" class="w-full flex items-center justify-between">
+      <tr v-for="row in rows" :key="row.rank" class="w-full flex items-center justify-between">
         <td class="w-24vw text-center">
           <div class="flex items-center justify-center gap-1">
-            <van-tag v-if="repeatName(item)" plain :color="settingStore.primaryColor">重名</van-tag>
-            <span>{{ item.name ? item.name : '--' }}</span>
+            <van-tag v-if="row.repeatName" plain :color="primaryColor">重名</van-tag>
+            <span>{{ row.record.name || '--' }}</span>
           </div>
         </td>
         <td class="w-24vw text-center">
-          <span>{{ store.dealScoreDisplay(props, item) }}</span>
+          <span>{{ row.scores[scoreMode] }}</span>
         </td>
-        <td class="w-8vw text-center">{{ settingStore.settingForm.sort === '1' ? index + 1 : results.length -
-          index
-          }}
-        </td>
+        <td class="w-8vw text-center">{{ row.rank }}</td>
         <td class="w-8vw text-center" v-if="!isEditMode">
-          <van-button size="mini" @click="viewTips(item)" v-if="item.tips"
-            :color="settingStore.primaryColor">查看</van-button>
+          <van-button size="mini" @click="emit('viewTips', row.record)" v-if="row.record.tips"
+            :color="primaryColor">查看</van-button>
           <span v-else>--</span>
         </td>
         <td class="w-8vw text-center" v-if="isEditMode">
-          <van-button @click="delRecord(item)" :color="settingStore.primaryColor" size="mini">删除</van-button>
+          <van-button @click="emit('del', row.record)" :color="primaryColor" size="mini">删除</van-button>
         </td>
       </tr>
     </tbody>

@@ -1,68 +1,58 @@
-const method = {
-  mounted(el, binding) {
-    let pressTimer = null;
+const bindings = new WeakMap()
 
-    // 定义处理开始触摸/点击的函数
-    const start = (e) => {
-      if (e.type === 'click' && e.button !== 0) {
-        return; // 如果不是鼠标左键点击，则不处理
-      }
+export default {
+  mounted(element, { value }) {
+    let pressed = false
+    let timer
 
-      if (binding.value.enabled) {
-        if (pressTimer === null) {
-          pressTimer = setTimeout(() => {
-            // 长按事件的处理函数
-            handler(e);
-          }, binding.value.duration || 1000); // 使用传递的持续时间或默认为1000毫秒
-        }
-      }
-    };
-
-    // 定义取消触摸/点击的函数
-    const cancel = (e) => {
-      if (pressTimer !== null) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-      }
-
-      // 如果长按未触发并且开关未启用长按，则调用短按处理函数
-      if (!binding.value.enabled && binding.value.onShortPress) {
-        e.stopPropagation();
-        e.preventDefault();
-        binding.value.onShortPress(e);
-      }
-    };
-
-    // 长按触发的函数
-    const handler = (e) => {
-      if (binding.value.onLongPress) {
-        binding.value.onLongPress(e);
-      }
-    };
-
-    // 添加事件监听
-    el.addEventListener('mousedown', start);
-    el.addEventListener('touchstart', start, { passive: true });
-    el.addEventListener('mouseup', cancel);
-    // el.addEventListener('mouseout', cancel);
-    el.addEventListener('touchend', cancel);
-    el.addEventListener('touchcancel', cancel);
-
-    // 在el对象上存储函数引用，以便后续移除
-    el._longPressHandlers = { start, cancel };
-  },
-
-  unmounted(el) {
-    // 移除事件监听器
-    if (el._longPressHandlers) {
-      el.removeEventListener('mousedown', el._longPressHandlers.start);
-      el.removeEventListener('touchstart', el._longPressHandlers.start);
-      el.removeEventListener('mouseup', el._longPressHandlers.cancel);
-      // el.removeEventListener('mouseout', el._longPressHandlers.cancel);
-      el.removeEventListener('touchend', el._longPressHandlers.cancel);
-      el.removeEventListener('touchcancel', el._longPressHandlers.cancel);
+    function cancel() {
+      clearTimeout(timer)
+      pressed = false
     }
+
+    function start(event) {
+      if (pressed || (event.type === 'mousedown' && event.button !== 0)) return
+      pressed = true
+      if (value.long) timer = setTimeout(() => value.action(), 1000)
+    }
+
+    function release(event) {
+      if (!pressed || (event.type === 'mouseup' && event.button !== 0)) return
+      cancel()
+      if (!value.long) {
+        // Consume the release before navigation so it cannot click through to the next page.
+        event.stopPropagation()
+        event.preventDefault()
+        value.action()
+      }
+    }
+
+    const events = {
+      mousedown: start,
+      touchstart: start,
+      mouseup: release,
+      touchend: release,
+      mouseleave: cancel,
+      touchcancel: cancel
+    }
+    for (const [type, handler] of Object.entries(events)) element.addEventListener(type, handler)
+
+    bindings.set(element, {
+      update(next) {
+        if (next.long !== value.long) cancel()
+        value = next
+      },
+      dispose() {
+        cancel()
+        for (const [type, handler] of Object.entries(events)) element.removeEventListener(type, handler)
+      }
+    })
+  },
+  updated(element, { value }) {
+    bindings.get(element).update(value)
+  },
+  unmounted(element) {
+    bindings.get(element).dispose()
+    bindings.delete(element)
   }
 }
-
-export default method

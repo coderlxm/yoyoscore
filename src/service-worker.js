@@ -1,9 +1,8 @@
-// src/service-worker.js
-
 import { clientsClaim } from 'workbox-core';
 import { registerRoute } from 'workbox-routing';
 import { NetworkFirst, CacheFirst } from 'workbox-strategies';
-import { precacheAndRoute } from 'workbox-precaching';
+import { precacheAndRoute, matchPrecache } from 'workbox-precaching';
+import { offlineShellUrl } from './router/paths.js';
 
 // 使用 self.__WB_MANIFEST 作为占位符来注入预缓存清单
 precacheAndRoute(self.__WB_MANIFEST);
@@ -17,7 +16,12 @@ registerRoute(
   new NetworkFirst({
     cacheName: 'html-cache',
     networkTimeoutSeconds: 0,
-    plugins: [],
+    plugins: [{
+      handlerDidError({ request }) {
+        const shell = offlineShellUrl(request.url, self.registration.scope)
+        if (shell) return matchPrecache(shell)
+      },
+    }],
   })
 );
 

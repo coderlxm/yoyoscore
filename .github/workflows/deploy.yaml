@@ -1,30 +1,28 @@
 name: Build and deploy
 
 on:
+  pull_request:
   push:
     branches:
       - main
   workflow_dispatch:
 
 concurrency:
-  group: production
+  group: ${{ github.event_name == 'pull_request' && format('verify-pr-{0}', github.event.number) || 'production' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.9
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -35,8 +33,35 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Verify
+        run: pnpm check
+
+      - name: Install Chromium for browser verification
+        run: pnpm exec playwright-core install --with-deps --only-shell chromium
+
+      - name: Verify competition workflow in the production build
+        run: pnpm test:browser
+
+      - name: Save verified production build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Restore verified production build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
 
       - name: Configure SSH
         env:
