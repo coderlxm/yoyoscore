@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useSettingStore } from '@/stores/setting';
 import { Icon } from '@iconify/vue';
 import { useBrowserSession } from '@/platform/browserSession.js'
+import { markSessionStarted } from '@/router/session.js'
 import InstallButton from '@/components/InstallButton.vue'
 import QRCode from 'qrcode';
 import { showFailToast, showSuccessToast } from 'vant';
@@ -11,7 +12,7 @@ const router = useRouter()
 const store = useSettingStore()
 const browser = useBrowserSession()
 const startUse = () => {
-  sessionStorage.setItem('isRegUser', true)
+  markSessionStarted()
   router.push({ name: 'home' })
 }
 const qrCodeUrl = ref('');

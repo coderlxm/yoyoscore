@@ -7,6 +7,7 @@ import { useScoreStore } from '@/stores/score'
 import { useSettingStore } from '@/stores/setting'
 import { useScoreInput } from '@/composables/useScoreInput.js'
 import { useStopwatch } from '@/composables/useStopwatch.js'
+import vLongpress from '@/utils/methodForPress.js'
 import typingSound from '@/assets/sounds/typing.mp3'
 
 const router = useRouter()
