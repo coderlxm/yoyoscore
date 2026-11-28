@@ -42,3 +42,15 @@ test('a legacy snapshot without remarks supports deleting a specific equal row, 
   assert.deepEqual(store.recordedGames, [])
   assert.deepEqual(store.activeNames, ['2'])
 })
+
+test('expanded panels follow remaining games after hydration or deletion', () => {
+  const result = useResultStore(createPinia())
+  result.activeNames = ['deleted', '', 'Open', 'Open']
+  result.retainGames(['Open', '', 'Final'])
+  assert.deepEqual(result.activeNames, ['', 'Open'])
+  const unchanged = result.activeNames
+  result.retainGames(['Final', 'Open', ''])
+  assert.equal(result.activeNames, unchanged)
+  result.retainGames([])
+  assert.deepEqual(result.activeNames, [])
+})

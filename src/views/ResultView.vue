@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { showConfirmDialog, showFailToast } from 'vant'
 import { Icon } from '@iconify/vue'
@@ -16,6 +16,7 @@ const recordStore = useRecordStore()
 const settingStore = useSettingStore()
 const resultStore = useResultStore()
 const groups = computed(() => rankGames(recordStore.recordedGames, settingStore.settingForm.sort))
+const gameNames = computed(() => groups.value.map(({ game }) => game))
 const isEditMode = ref(false)
 const scoreMode = ref('percentage')
 const selectedRecord = ref(null)
@@ -44,7 +45,6 @@ async function confirmDeletion(options) {
 async function delGame(game) {
   if (await confirmDeletion({ title: `确认要删除比赛${game}吗？` })) {
     recordStore.removeGame(game)
-    if (!recordStore.recordedGames.length) isEditMode.value = false
   }
 }
 
@@ -63,6 +63,11 @@ async function exportResults() {
   }
 }
 
+watch(gameNames, names => {
+  resultStore.retainGames(names)
+  if (!names.length) isEditMode.value = false
+}, { immediate: true })
+
 // When only some games are open, preserve the direction of the last expand/collapse action.
 const collapseAllNext = ref(false)
 watchEffect(() => {
@@ -71,7 +76,7 @@ watchEffect(() => {
 })
 function toggleAllGames() {
   collapseAllNext.value = !collapseAllNext.value
-  resultStore.activeNames = collapseAllNext.value ? groups.value.map(({ game }) => game) : []
+  resultStore.activeNames = collapseAllNext.value ? [...gameNames.value] : []
 }
 </script>
 <template>
