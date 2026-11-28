@@ -7,5 +7,11 @@ module.exports = {
   ],
   parserOptions: {
     ecmaVersion: 'latest'
-  }
+  },
+  overrides: [
+    {
+      files: ['tests/**/*.js'],
+      env: { node: true, es2021: true }
+    }
+  ]
 }

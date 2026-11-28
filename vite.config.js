@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 
+import { PRIMARY_COLOR } from './src/theme.js'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
@@ -31,7 +32,7 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         background_color: '#ffffff',
-        theme_color: '#f01654',
+        theme_color: PRIMARY_COLOR,
         icons: [
           {
             src: 'YoYoScoreNew.webp', // 相对于 public 目录
