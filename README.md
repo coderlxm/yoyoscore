@@ -17,6 +17,19 @@ A more elegant and beautiful Clicker that supports PWA offline use
 </p>
 <br>
 
+## Development
+
+Use Node 20.19.0 and pnpm 9.15.9 to reproduce the CI environment.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Run `pnpm check` for lint, contract tests and the production build. Install the browser once with `pnpm exec playwright-core install --only-shell chromium`, then run `pnpm test:browser` to exercise scoring, Excel download and offline navigation against that build.
+
+Module ownership, storage keys and change history are documented in the [architecture map](docs/architecture.md) and [governance record](docs/governance.md).
+
 ## Features
 1.3.2 is released !
   1. Added timer feature.
@@ -85,7 +98,6 @@ Inspired by [YoClicker] A WeChat mini Program.
 - [Vant 4](https://github.com/youzan/vant/) - A lightweight, customizable Vue UI library for mobile web apps.
 - [Iconify](https://iconify.design/) - All popular icon sets, one framework.
 - [Vite](https://github.com/vitejs/vite) - Next Generation Frontend Tooling.
-- [radash](https://radash-docs.vercel.app/) - Functional utility library - modern, simple, typed, powerful.
 - [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa) - Zero-config PWA Framework-agnostic Plugin for Vite.
 - [VS Code extension](https://marketplace.visualstudio.com/items?itemName=antfu.unocss)
 
