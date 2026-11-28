@@ -36,6 +36,12 @@ jobs:
       - name: Verify
         run: pnpm check
 
+      - name: Install Chromium for browser verification
+        run: pnpm exec playwright-core install --with-deps --only-shell chromium
+
+      - name: Verify competition workflow in the production build
+        run: pnpm test:browser
+
       - name: Save verified production build
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
