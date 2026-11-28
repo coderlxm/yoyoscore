@@ -23,6 +23,10 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'service-worker.js',
       strategies: 'injectManifest',
+      injectManifest: {
+        globPatterns: ['**/*.{js,wasm,css,html,mp3}'],
+        buildPlugins: { vite: [architecture()] },
+      },
       injectRegister: 'auto',
       manifest: {
         name: 'YoYoScore',
