@@ -8,6 +8,14 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 'latest'
   },
+  rules: {
+    'no-restricted-imports': ['error', {
+      paths: [{
+        name: 'vant/lib/index.css',
+        message: 'VantResolver loads component CSS. Import imperative service styles in main.js.'
+      }]
+    }]
+  },
   overrides: [
     {
       files: ['src/domain/**/*.js', 'src/stores/**/*.js'],

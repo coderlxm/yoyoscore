@@ -4,10 +4,6 @@ import { useRoute } from 'vue-router'
 import Header from '@/components/headerBar.vue'
 import { useSettingStore } from './stores/setting'
 import { useBrowserSession } from './platform/browserSession.js'
-import 'vant/es/toast/style'
-import 'vant/es/dialog/style'
-import 'vant/es/notify/style'
-import 'vant/es/image-preview/style'
 
 const store = useSettingStore()
 const route = useRoute()
